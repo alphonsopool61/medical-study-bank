@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بنك المذاكرة الطبي</title>
+<style>
+:root{
+  --bg:#f1f5f9; --surface:#ffffff; --surface2:#f8fafc; --text:#0f172a; --muted:#64748b;
+  --border:#e2e8f0; --teal:#0d9488; --teal2:#14b8a6; --blue:#1d4ed8; --indigo:#4338ca;
+  --grad:linear-gradient(135deg,#0f766e,#0d9488 45%,#1d4ed8);
+  --shadow:0 10px 30px rgba(15,23,42,.08); --shadow-sm:0 4px 14px rgba(15,23,42,.06);
+  --radius:18px; --accent:#0d9488;
+}
+html.dark{
+  --bg:#0b1220; --surface:#111c30; --surface2:#16233c; --text:#e2e8f0; --muted:#94a3b8;
+  --border:#24344f; --shadow:0 10px 30px rgba(0,0,0,.4); --shadow-sm:0 4px 14px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--text);padding-bottom:96px}
+a{color:var(--teal)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.15)}
+textarea{min-height:110px;resize:vertical}
+.btn{border:0;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:700;background:var(--grad);color:#fff;box-shadow:var(--shadow-sm)}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);box-shadow:none}
+.btn.danger{background:#dc2626}
+.btn.small{padding:8px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hero{background:var(--grad);color:#fff;padding:28px 20px 34px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.hero h1{margin:4px 0 2px;font-size:26px}
+.hero p{margin:0;opacity:.92}
+.hero .user{font-weight:800;font-size:18px}
+.heartbeat{width:100%;height:34px;margin-top:12px;opacity:.9}
+.heartbeat path{stroke:#fff;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+.maincard{margin-top:-18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;position:relative;z-index:2}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--muted)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:16px;margin-top:14px}
+.card h2{margin:0 0 6px;font-size:19px}
+.card h3{margin:14px 0 6px;font-size:16px}
+.muted{color:var(--muted);font-size:14px;line-height:1.7}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:140px}
+.row .btn{flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.item{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px}
+.item h4{margin:0 0 6px}
+.item p{margin:0;color:var(--muted);white-space:pre-wrap;line-height:1.7;font-size:14px}
+.chip{display:inline-block;background:rgba(13,148,136,.12);color:var(--teal);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;margin-inline-end:6px}
+.actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.view{display:none}
+.view.active{display:block}
+.bottomnav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(920px,calc(100% - 24px));background:var(--surface);border:1px solid var(--border);border-radius:999px;box-shadow:var(--shadow);display:flex;justify-content:space-around;padding:8px;z-index:50}
+.bottomnav button{border:0;background:transparent;cursor:pointer;padding:10px 8px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted);flex:1}
+.bottomnav button.active{background:var(--grad);color:#fff}
+.flash{perspective:800px;cursor:pointer}
+.flash .inner{min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:800;padding:24px;background:var(--surface2);border:1px solid var(--border);border-radius:16px}
+.opt{display:block;width:100%;text-align:right;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:8px;cursor:pointer}
+.opt.correct{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.opt.wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+html.dark .opt.correct{background:#14532d;color:#dcfce7}
+html.dark .opt.wrong{background:#7f1d1d;color:#fee2e2}
+.progress{height:8px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:var(--grad)}
+.lock{position:fixed;inset:0;background:linear-gradient(160deg,#0f766e,#0d9488 40%,#1e3a8a);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}
+.lock .box{background:#fff;color:#0f172a;border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.3);padding:26px;width:min(430px,100%);text-align:center}
+.lock .box h1{margin:6px 0}
+.lock input{margin-top:10px;text-align:center;direction:ltr}
+.note{background:#fef9c3;border:1px solid #facc15;color:#713f12;border-radius:12px;padding:12px;font-size:14px;line-height:1.7}
+html.dark .note{background:#422006;border-color:#a16207;color:#fef08a}
+.hidden{display:none!important}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:22px}.bottomnav button{font-size:11px;padding:9px 4px}}
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock hidden">
+  <div class="box">
+    <div style="font-size:38px">🩺</div>
+    <h1>بنك المذاكرة الطبي</h1>
+    <p class="muted" id="lockSubtitle">بنكك الخاص للمنهج الطبي</p>
+    <svg class="heartbeat" viewBox="0 0 200 34" style="margin:8px 0"><path d="M0 17 H45 L55 5 L68 29 L78 12 L88 17 H200" stroke="#0d9488"/></svg>
+    <div id="lockSetup">
+      <p><b>أول مرة تفتح البنك؟ حدّد باسورد</b></p>
+      <input type="password" id="newPass" placeholder="الباسورد الجديد" autocomplete="new-password">
+      <input type="password" id="newPass2" placeholder="تأكيد الباسورد" autocomplete="new-password">
+      <button class="btn" style="width:100%;margin-top:12px" onclick="setupPassword()">تعيين الباسورد وفتح البنك</button>
+      <p class="muted">الباسورد بيتحفظ كهاش فقط على جهازك، ومفيش باسورد جاهز.</p>
+    </div>
+    <div id="lockUnlock" class="hidden">
+      <p><b>البنك مقفول</b><br><span class="muted">@232011750</span></p>
+      <input type="password" id="unlockPass" placeholder="اكتب الباسورد" autocomplete="current-password">
+      <button class="btn" style="width:100%;margin-top:12px" onclick="unlockBank()">فتح البنك</button>
+      <p class="muted" id="unlockError"></p>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="row" style="justify-content:space-between">
+      <div><span class="user" id="heroUser">@232011750</span><span id="heroName"></span></div>
+      <div class="row" style="flex:0 0 auto">
+        <button class="btn ghost small" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)" onclick="toggleDark()">🌙 / ☀️</button>
+        <button class="btn ghost small" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)" onclick="lockNow()">🔒 قفل</button>
+      </div>
+    </div>
+    <h1>بنك المذاكرة الطبي 🩺</h1>
+    <p id="heroYear">بنكك الخاص — المواد والملاحظات والأسئلة والبطاقات</p>
+    <svg class="heartbeat" viewBox="0 0 200 34" aria-hidden="true"><path d="M0 17 H45 L55 5 L68 29 L78 12 L88 17 H200"/></svg>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="maincard">
+    <div class="row" style="justify-content:space-between">
+      <div><b>لوحة البنك</b><div class="muted">كل حاجة محفوظة على جهازك (localStorage)</div></div>
+      <button class="btn small" onclick="exportMarkdown()">⬇️ تصدير Markdown</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stSubjects">0</b><span>المواد</span></div>
+      <div class="stat"><b id="stNotes">0</b><span>الملاحظات</span></div>
+      <div class="stat"><b id="stQuestions">0</b><span>الأسئلة</span></div>
+      <div class="stat"><b id="stCards">0</b><span>البطاقات</span></div>
+    </div>
+    <div class="quick">
+      <button class="btn small" onclick="showView('subjects')">+ مادة</button>
+      <button class="btn small" onclick="showView('notes')">+ ملاحظة</button>
+      <button class="btn small" onclick="showView('questions')">+ سؤال</button>
+      <button class="btn small" onclick="showView('cards')">+ بطاقة</button>
+      <button class="btn ghost small" onclick="startQuiz()">▶️ ابدأ اختبار</button>
+      <button class="btn ghost small" onclick="startReview()">🔁 مراجعة البطاقات (<span id="dueCount">0</span> مستحقة)</button>
+    </div>
+    <div class="note" style="margin-top:14px">💡 <b>ملحوظة:</b> دي نسخة مستقلة للاستضافة على Render — مفيهاش توليد أسئلة بالذكاء الاصطناعي ولا اسأل AI، لأن مفيش سيرفر ولا مفتاح API في موقع ثابت. مزايا الذكاء الاصطناعي موجودة في بنك Muse، وتقدر تصدّر البنك كله Markdown وتلصقه لأي AI.</div>
+  </section>
+
+  <section id="view-dashboard" class="view active">
+    <div class="card"><h2>أهلاً بيك في بنكك 👋</h2>
+      <p class="muted">البنك فاضي دلوقتي زي ما طلبت — ابدأ بإضافة مادة، وبعدين ملاحظات وأسئلة وبطاقات لكل مادة. كل البيانات بتتحفظ على جهازك بس، ومش بتتبعت لأي سيرفر.</p>
+      <div id="dashboardList"></div>
+    </div>
+    <div class="card" id="quizCard" style="display:none"><h2>الاختبار</h2><div id="quizBox"></div></div>
+    <div class="card" id="reviewCard" style="display:none"><h2>مراجعة البطاقات</h2><div id="reviewBox"></div></div>
+  </section>
+
+  <section id="view-subjects" class="view">
+    <div class="card"><h2>المواد</h2>
+      <div class="row"><input id="subjectName" placeholder="اسم المادة — مثال: Anatomy"><button class="btn" onclick="addSubject()">إضافة مادة</button></div>
+      <div class="grid" id="subjectsList"></div>
+    </div>
+  </section>
+
+  <section id="view-notes" class="view">
+    <div class="card"><h2>الملاحظات</h2>
+      <input id="noteSearch" placeholder="🔍 ابحث في الملاحظات…" oninput="renderNotes()">
+      <div class="row" style="margin-top:10px">
+        <select id="noteSubject"></select>
+        <input id="noteTitle" placeholder="عنوان الملاحظة">
+      </div>
+      <textarea id="noteBody" placeholder="اكتب الملاحظة هنا…" style="margin-top:8px"></textarea>
+      <button class="btn" style="margin-top:8px" onclick="addNote()">حفظ الملاحظة</button>
+      <div class="grid" id="notesList"></div>
+    </div>
+  </section>
+
+  <section id="view-questions" class="view">
+    <div class="card"><h2>أسئلة MCQ</h2>
+      <div class="row"><select id="qSubject"></select><input id="qText" placeholder="نص السؤال"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="opt0" placeholder="الاختيار 1"><input id="opt1" placeholder="الاختيار 2">
+        <input id="opt2" placeholder="الاختيار 3"><input id="opt3" placeholder="الاختيار 4">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="qCorrect"><option value="0">الإجابة الصحيحة: 1</option><option value="1">الإجابة الصحيحة: 2</option><option value="2">الإجابة الصحيحة: 3</option><option value="3">الإجابة الصحيحة: 4</option></select>
+        <input id="qExplain" placeholder="الشرح (اختياري)">
+      </div>
+      <button class="btn" style="margin-top:8px" onclick="addQuestion()">حفظ السؤال</button>
+      <div class="grid" id="questionsList"></div>
+    </div>
+  </section>
+
+  <section id="view-cards" class="view">
+    <div class="card"><h2>البطاقات (Flashcards)</h2>
+      <div class="row"><select id="cardSubject"></select><input id="cardFront" placeholder="الوجه — السؤال / المصطلح"></div>
+      <textarea id="cardBack" placeholder="الظهر — الإجابة / الشرح" style="margin-top:8px"></textarea>
+      <button class="btn" style="margin-top:8px" onclick="addCard()">حفظ البطاقة</button>
+      <div class="grid" id="cardsList"></div>
+    </div>
+  </section>
+
+  <section id="view-settings" class="view">
+    <div class="card"><h2>الإعدادات</h2>
+      <h3>الملف الشخصي</h3>
+      <div class="row"><input id="setName" placeholder="الاسم الظاهر"><input id="setYear" placeholder="السنة الدراسية — مثال: سنة ثالثة"></div>
+      <button class="btn" style="margin-top:8px" onclick="saveProfile()">حفظ الملف الشخصي</button>
+      <p class="muted">اليوزر ثابت: <b>@232011750</b></p>
+      <h3>المظهر</h3>
+      <button class="btn ghost" onclick="toggleDark()">تبديل الوضع الليلي / النهاري</button>
+      <h3>الباسورد</h3>
+      <div class="row"><input type="password" id="oldPass" placeholder="الباسورد الحالي"><input type="password" id="changePass" placeholder="الباسورد الجديد"><input type="password" id="changePass2" placeholder="تأكيد الجديد"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" onclick="changePassword()">تغيير الباسورد</button><button class="btn danger" onclick="removePassword()">إزالة الباسورد</button><button class="btn ghost" onclick="lockNow()">قفل البنك الآن</button></div>
+      <h3>البيانات والتصدير</h3>
+      <div class="row">
+        <button class="btn" onclick="exportMarkdown()">تصدير Markdown</button>
+        <button class="btn ghost" onclick="copyMarkdown()">نسخ Markdown</button>
+        <button class="btn ghost" onclick="exportJSON()">نسخة احتياطية JSON</button>
+        <label class="btn ghost" style="text-align:center;cursor:pointer">استيراد JSON<input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importJSON(event)"></label>
+        <button class="btn danger" onclick="resetBank()">مسح كل البيانات</button>
+      </div>
+      <p class="muted">التصدير Markdown جاهز للصقه لأي AI تاني عشان يستخدمه كبنك للمنهج.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <button data-view="dashboard" class="active" onclick="showView('dashboard')">🏠 الرئيسية</button>
+  <button data-view="subjects" onclick="showView('subjects')">📚 المواد</button>
+  <button data-view="notes" onclick="showView('notes')">📝 الملاحظات</button>
+  <button data-view="questions" onclick="showView('questions')">❓ الأسئلة</button>
+  <button data-view="cards" onclick="showView('cards')">🗂️ البطاقات</button>
+  <button data-view="settings" onclick="showView('settings')">⚙️ الإعدادات</button>
+</nav>
+<script>
+"use strict";
+const KEY="msb-standalone-v1";
+const INTERVALS=[0,1,3,7,14,30];
+let db=null, quiz=null, review=null, reviewFlipped=false;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function emptyDb(){return {profile:{username:"232011750",displayName:"",studyYear:""},subjects:[],notes:[],questions:[],flashcards:[],dark:false,passwordHash:null,unlockedUntil:0}}
+function load(){try{const raw=localStorage.getItem(KEY);db=raw?JSON.parse(raw):emptyDb()}catch(e){db=emptyDb()} if(!db.profile)db=emptyDb()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+async function sha256Hex(text){
+  if(window.crypto&&crypto.subtle){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}
+  let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<text.length;i++){const ch=text.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16)+(h1>>>0).toString(16)
+}
+function isLocked(){return !!db.passwordHash && Date.now()>db.unlockedUntil}
+function showLock(){
+  const ls=document.getElementById("lockScreen");ls.classList.remove("hidden");
+  document.getElementById("lockSetup").classList.toggle("hidden",!!db.passwordHash);
+  document.getElementById("lockUnlock").classList.toggle("hidden",!db.passwordHash);
+}
+function hideLock(){document.getElementById("lockScreen").classList.add("hidden")}
+async function setupPassword(){
+  const a=document.getElementById("newPass").value,b=document.getElementById("newPass2").value;
+  if(a.length<4){alert("الباسورد لازم يكون 4 حروف على الأقل");return}
+  if(a!==b){alert("تأكيد الباسورد مش مطابق");return}
+  db.passwordHash=await sha256Hex(a);db.unlockedUntil=Date.now()+8*3600*1000;save();hideLock();renderAll();
+}
+async function unlockBank(){
+  const v=document.getElementById("unlockPass").value;
+  const h=await sha256Hex(v);
+  if(h===db.passwordHash){db.unlockedUntil=Date.now()+8*3600*1000;save();hideLock();renderAll()}
+  else{document.getElementById("unlockError").textContent="الباسورد غلط، جرّب تاني"}
+}
+function lockNow(){db.unlockedUntil=0;save();showLock()}
+async function changePassword(){
+  const oldV=document.getElementById("oldPass").value,n=document.getElementById("changePass").value,n2=document.getElementById("changePass2").value;
+  if(db.passwordHash&&(await sha256Hex(oldV))!==db.passwordHash){alert("الباسورد الحالي غلط");return}
+  if(n.length<4){alert("الباسورد الجديد لازم يكون 4 حروف على الأقل");return}
+  if(n!==n2){alert("تأكيد الباسورد مش مطابق");return}
+  db.passwordHash=await sha256Hex(n);db.unlockedUntil=Date.now()+8*3600*1000;save();alert("تم تغيير الباسورد");
+}
+function removePassword(){if(!confirm("متأكد إنك عايز تشيل الباسورد؟ البنك هيبقى مفتوح لأي حد يفتح الصفحة."))return;db.passwordHash=null;db.unlockedUntil=0;save();alert("تمت إزالة الباسورد")}
+
+function toggleDark(){db.dark=!db.dark;save();applyDark()}
+function applyDark(){document.documentElement.classList.toggle("dark",!!db.dark)}
+function showView(name){
+  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active")});
+  const el=document.getElementById("view-"+name);if(el)el.classList.add("active");
+  document.querySelectorAll(".bottomnav button").forEach(function(b){b.classList.toggle("active",b.dataset.view===name)});
+  if(name==="dashboard"){document.getElementById("quizCard").style.display=quiz?"block":"none";document.getElementById("reviewCard").style.display=review?"block":"none"}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function subjectName(id){const s=db.subjects.find(function(x){return x.id===id});return s?s.name:"بدون مادة"}
+function fillSubjectSelects(){
+  ["noteSubject","qSubject","cardSubject"].forEach(function(id){
+    const sel=document.getElementById(id);sel.innerHTML=db.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+"</option>"}).join("")||'<option value="">— لا توجد مواد بعد —</option>';
+  });
+}
+function renderAll(){applyDark();fillSubjectSelects();renderStats();renderSubjects();renderNotes();renderQuestions();renderCards();renderDashboard();
+  document.getElementById("heroUser").textContent="@"+db.profile.username;
+  document.getElementById("heroName").textContent=db.profile.displayName?" — "+db.profile.displayName:"";
+  document.getElementById("heroYear").textContent=db.profile.studyYear||"بنكك الخاص — المواد والملاحظات والأسئلة والبطاقات";
+  document.getElementById("setName").value=db.profile.displayName||"";
+  document.getElementById("setYear").value=db.profile.studyYear||"";
+}
+function renderStats(){
+  const due=db.flashcards.filter(function(c){return c.due<=Date.now()}).length;
+  document.getElementById("stSubjects").textContent=db.subjects.length;
+  document.getElementById("stNotes").textContent=db.notes.length;
+  document.getElementById("stQuestions").textContent=db.questions.length;
+  document.getElementById("stCards").textContent=db.flashcards.length;
+  document.getElementById("dueCount").textContent=due;
+}
+function renderDashboard(){
+  const el=document.getElementById("dashboardList");
+  if(!db.subjects.length){el.innerHTML='<p class="muted">لسه مفيش مواد — اضغط "المواد" وضيف أول مادة.</p>';return}
+  el.innerHTML=db.subjects.map(function(s){
+    const n=db.notes.filter(function(x){return x.subjectId===s.id}).length;
+    const q=db.questions.filter(function(x){return x.subjectId===s.id}).length;
+    const c=db.flashcards.filter(function(x){return x.subjectId===s.id}).length;
+    return '<div class="item" style="margin-top:8px"><h4>'+esc(s.name)+'</h4><p>'+n+' ملاحظة • '+q+' سؤال • '+c+' بطاقة</p></div>';
+  }).join("");
+}
+function addSubject(){const v=document.getElementById("subjectName").value.trim();if(!v){alert("اكتب اسم المادة الأول");return}db.subjects.push({id:uid(),name:v});document.getElementById("subjectName").value="";save();renderAll()}
+function editSubject(id){const s=db.subjects.find(function(x){return x.id===id});const v=prompt("اسم المادة:",s.name);if(v&&v.trim()){s.name=v.trim();save();renderAll()}}
+function delSubject(id){if(!confirm("تحذف المادة دي وكل اللي فيها؟"))return;db.subjects=db.subjects.filter(function(x){return x.id!==id});db.notes=db.notes.filter(function(x){return x.subjectId!==id});db.questions=db.questions.filter(function(x){return x.subjectId!==id});db.flashcards=db.flashcards.filter(function(x){return x.subjectId!==id});save();renderAll()}
+function renderSubjects(){
+  const el=document.getElementById("subjectsList");
+  el.innerHTML=db.subjects.length?db.subjects.map(function(s){
+    return '<div class="item"><h4>'+esc(s.name)+'</h4><p>'+db.notes.filter(function(x){return x.subjectId===s.id}).length+' ملاحظة • '+db.questions.filter(function(x){return x.subjectId===s.id}).length+' سؤال • '+db.flashcards.filter(function(x){return x.subjectId===s.id}).length+' بطاقة</p><div class="actions"><button class="btn ghost small" onclick="editSubject(\''+s.id+'\')">تعديل</button><button class="btn danger small" onclick="delSubject(\''+s.id+'\')">حذف</button></div></div>';
+  }).join(""):'<p class="muted">لسه مفيش مواد.</p>';
+}
+function addNote(){
+  const sid=document.getElementById("noteSubject").value,title=document.getElementById("noteTitle").value.trim(),body=document.getElementById("noteBody").value.trim();
+  if(!sid){alert("ضيف مادة الأول من تبويب المواد");return}
+  if(!title||!body){alert("اكتب عنوان الملاحظة ونصها");return}
+  db.notes.unshift({id:uid(),subjectId:sid,title:title,body:body,createdAt:Date.now()});
+  document.getElementById("noteTitle").value="";document.getElementById("noteBody").value="";save();renderAll();
+}
+function delNote(id){if(!confirm("تحذف الملاحظة دي؟"))return;db.notes=db.notes.filter(function(x){return x.id!==id});save();renderAll()}
+function editNote(id){const n=db.notes.find(function(x){return x.id===id});const t=prompt("العنوان:",n.title);if(t==null)return;const b=prompt("نص الملاحظة:",n.body);if(b==null)return;n.title=t.trim()||n.title;n.body=b;save();renderAll()}
+function renderNotes(){
+  const q=(document.getElementById("noteSearch").value||"").toLowerCase();
+  const list=db.notes.filter(function(n){return !q||n.title.toLowerCase().includes(q)||n.body.toLowerCase().includes(q)});
+  document.getElementById("notesList").innerHTML=list.length?list.map(function(n){
+    return '<div class="item"><span class="chip">'+esc(subjectName(n.subjectId))+'</span><h4>'+esc(n.title)+'</h4><p>'+esc(n.body)+'</p><div class="actions"><button class="btn ghost small" onclick="editNote(\''+n.id+'\')">تعديل</button><button class="btn danger small" onclick="delNote(\''+n.id+'\')">حذف</button></div></div>';
+  }).join(""):'<p class="muted">لسه مفيش ملاحظات مطابقة.</p>';
+}
+function addQuestion(){
+  const sid=document.getElementById("qSubject").value,text=document.getElementById("qText").value.trim();
+  const opts=[0,1,2,3].map(function(i){return document.getElementById("opt"+i).value.trim()});
+  if(!sid){alert("ضيف مادة الأول من تبويب المواد");return}
+  if(!text||opts.some(function(o){return !o})){alert("اكتب السؤال والأربع اختيارات");return}
+  db.questions.push({id:uid(),subjectId:sid,question:text,options:opts,correct:parseInt(document.getElementById("qCorrect").value,10),explanation:document.getElementById("qExplain").value.trim()});
+  ["qText","opt0","opt1","opt2","opt3","qExplain"].forEach(function(id){document.getElementById(id).value=""});
+  save();renderAll();
+}
+function delQuestion(id){if(!confirm("تحذف السؤال ده؟"))return;db.questions=db.questions.filter(function(x){return x.id!==id});save();renderAll()}
+function renderQuestions(){
+  document.getElementById("questionsList").innerHTML=db.questions.length?db.questions.map(function(q){
+    return '<div class="item"><span class="chip">'+esc(subjectName(q.subjectId))+'</span><h4>'+esc(q.question)+'</h4><p>'+q.options.map(function(o,i){return (i+1)+") "+o+(i===q.correct?" ✓":"")}).join("<br>")+(q.explanation?"<br><br>الشرح: "+esc(q.explanation):"")+'</p><div class="actions"><button class="btn danger small" onclick="delQuestion(\''+q.id+'\')">حذف</button></div></div>';
+  }).join(""):'<p class="muted">لسه مفيش أسئلة — ضيف أول سؤال MCQ.</p>';
+}
+function addCard(){
+  const sid=document.getElementById("cardSubject").value,front=document.getElementById("cardFront").value.trim(),back=document.getElementById("cardBack").value.trim();
+  if(!sid){alert("ضيف مادة الأول من تبويب المواد");return}
+  if(!front||!back){alert("اكتب وجه البطاقة وظهرها");return}
+  db.flashcards.push({id:uid(),subjectId:sid,front:front,back:back,box:1,due:Date.now()});
+  document.getElementById("cardFront").value="";document.getElementById("cardBack").value="";save();renderAll();
+}
+function delCard(id){if(!confirm("تحذف البطاقة دي؟"))return;db.flashcards=db.flashcards.filter(function(x){return x.id!==id});save();renderAll()}
+function renderCards(){
+  document.getElementById("cardsList").innerHTML=db.flashcards.length?db.flashcards.map(function(c){
+    const due=c.due<=Date.now()?"مستحقة الآن":"مستحقة "+new Date(c.due).toLocaleDateString("ar-EG");
+    return '<div class="item"><span class="chip">'+esc(subjectName(c.subjectId))+'</span><span class="chip">صندوق '+c.box+'</span><h4>'+esc(c.front)+'</h4><p>'+esc(c.back)+'</p><p class="muted">'+due+'</p><div class="actions"><button class="btn danger small" onclick="delCard(\''+c.id+'\')">حذف</button></div></div>';
+  }).join(""):'<p class="muted">لسه مفيش بطاقات.</p>';
+}
+function startQuiz(){
+  if(!db.questions.length){alert("ضيف أسئلة الأول من تبويب الأسئلة");return}
+  const list=db.questions.slice().sort(function(){return Math.random()-0.5});
+  quiz={list:list,idx:0,score:0,answered:false};
+  document.getElementById("quizCard").style.display="block";showView("dashboard");renderQuiz();
+}
+function renderQuiz(){
+  const box=document.getElementById("quizBox");
+  if(quiz.idx>=quiz.list.length){
+    box.innerHTML='<p><b>خلصت! نتيجتك: '+quiz.score+' من '+quiz.list.length+'</b></p><div class="progress"><i style="width:'+(quiz.list.length?Math.round(quiz.score/quiz.list.length*100):0)+'%"></i></div><button class="btn" onclick="startQuiz()">إعادة الاختبار</button> <button class="btn ghost" onclick="quiz=null;document.getElementById(\'quizCard\').style.display=\'none\'">إغلاق</button>';
+    return;
+  }
+  const q=quiz.list[quiz.idx];
+  box.innerHTML='<p class="muted">سؤال '+(quiz.idx+1)+' من '+quiz.list.length+' • النتيجة: '+quiz.score+'</p><div class="progress"><i style="width:'+Math.round(quiz.idx/quiz.list.length*100)+'%"></i></div><h3>'+esc(q.question)+'</h3>'+q.options.map(function(o,i){return '<button class="opt" onclick="answerQuiz('+i+',this)">'+esc(o)+'</button>'}).join("")+'<div id="quizFeedback"></div>';
+}
+function answerQuiz(i,btn){
+  if(quiz.answered)return;quiz.answered=true;
+  const q=quiz.list[quiz.idx];
+  const opts=btn.parentElement.querySelectorAll(".opt");
+  opts.forEach(function(b,idx){if(idx===q.correct)b.classList.add("correct");if(idx===i&&i!==q.correct)b.classList.add("wrong");b.disabled=true});
+  if(i===q.correct){quiz.score++;document.getElementById("quizFeedback").innerHTML='<p style="color:#16a34a"><b>صح ✓</b></p>'}
+  else{document.getElementById("quizFeedback").innerHTML='<p style="color:#dc2626"><b>غلط ✗ — الإجابة الصحيحة: '+esc(q.options[q.correct])+'</b></p>'}
+  if(q.explanation)document.getElementById("quizFeedback").innerHTML+='<p class="muted">الشرح: '+esc(q.explanation)+'</p>';
+  document.getElementById("quizFeedback").innerHTML+='<button class="btn" style="margin-top:8px" onclick="quiz.idx++;quiz.answered=false;renderQuiz()">السؤال اللي بعده</button>';
+  renderStats();
+}
+function startReview(){
+  const due=db.flashcards.filter(function(c){return c.due<=Date.now()}).sort(function(a,b){return a.due-b.due});
+  if(!due.length){alert("مفيش بطاقات مستحقة دلوقتي — كل البطاقات اتراجعت أو لسه ميعادها مجاش");return}
+  review={list:due,idx:0};reviewFlipped=false;
+  document.getElementById("reviewCard").style.display="block";showView("dashboard");renderReview();
+}
+function renderReview(){
+  const box=document.getElementById("reviewBox");
+  if(review.idx>=review.list.length){
+    box.innerHTML='<p><b>خلصت المراجعة! 🎉</b></p><button class="btn ghost" onclick="review=null;document.getElementById(\'reviewCard\').style.display=\'none\'">إغلاق</button>';
+    save();renderAll();return;
+  }
+  const c=review.list[review.idx];
+  box.innerHTML='<p class="muted">بطاقة '+(review.idx+1)+' من '+review.list.length+' • '+esc(subjectName(c.subjectId))+'</p><div class="flash" onclick="reviewFlipped=!reviewFlipped;renderReview()"><div class="inner">'+esc(reviewFlipped?c.back:c.front)+'</div></div><p class="muted">دوس على البطاقة عشان تقلبها</p>'+(reviewFlipped?'<div class="row"><button class="btn danger" onclick="gradeCard(0)">😕 تاني</button><button class="btn" onclick="gradeCard(1)">🙂 كويس</button><button class="btn ghost" onclick="gradeCard(2)">😄 سهل</button></div>':"");
+}
+function gradeCard(g){
+  const c=review.list[review.idx];
+  const real=db.flashcards.find(function(x){return x.id===c.id});if(!real)return;
+  if(g===0){real.box=1;real.due=Date.now()+10*60*1000}
+  else if(g===1){real.box=Math.min(5,real.box+1);real.due=Date.now()+INTERVALS[real.box-1]*24*3600*1000}
+  else{real.box=Math.min(5,real.box+2);real.due=Date.now()+INTERVALS[real.box-1]*24*3600*1000}
+  review.idx++;reviewFlipped=false;save();renderReview();
+}
+function saveProfile(){
+  db.profile.displayName=document.getElementById("setName").value.trim();
+  db.profile.studyYear=document.getElementById("setYear").value.trim();
+  save();renderAll();alert("تم حفظ الملف الشخصي");
+}
+function buildMarkdown(){
+  let md="# بنك المذاكرة الطبي — @"+db.profile.username+"\n\n";
+  if(db.profile.displayName)md+="الاسم: "+db.profile.displayName+"\n";
+  if(db.profile.studyYear)md+="السنة الدراسية: "+db.profile.studyYear+"\n";
+  md+="\n---\n\n";
+  db.subjects.forEach(function(s){
+    md+="## "+s.name+"\n\n";
+    db.notes.filter(function(n){return n.subjectId===s.id}).forEach(function(n){md+="### ملاحظة: "+n.title+"\n\n"+n.body+"\n\n"});
+    db.questions.filter(function(q){return q.subjectId===s.id}).forEach(function(q,i){
+      md+="### سؤال "+(i+1)+": "+q.question+"\n\n";
+      q.options.forEach(function(o,j){md+="- "+(j===q.correct?"✅ ":"")+o+"\n"});
+      if(q.explanation)md+="\nالشرح: "+q.explanation+"\n";
+      md+="\n";
+    });
+    db.flashcards.filter(function(c){return c.subjectId===s.id}).forEach(function(c){md+="### بطاقة: "+c.front+"\n\n"+c.back+"\n\n"});
+  });
+  if(!db.subjects.length)md+="_البنك فاضي — لسه مفيش مواد._\n";
+  return md;
+}
+function downloadFile(name,content,type){const blob=new Blob([content],{type:type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+function exportMarkdown(){downloadFile("medical-study-bank.md",buildMarkdown(),"text/markdown")}
+async function copyMarkdown(){try{await navigator.clipboard.writeText(buildMarkdown());alert("تم نسخ Markdown")}catch(e){alert("النسخ مش متاح في المتصفح ده — استخدم التصدير")}}
+function exportJSON(){downloadFile("medical-study-bank-backup.json",JSON.stringify(db,null,2),"application/json")}
+function importJSON(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=function(){try{const data=JSON.parse(r.result);if(!data||!Array.isArray(data.subjects))throw new Error("bad");db=data;save();renderAll();alert("تم الاستيراد")}catch(e){alert("ملف JSON غير صالح")}};
+  r.readAsText(f);
+}
+function resetBank(){if(!confirm("متأكد؟ هيمسح كل المواد والملاحظات والأسئلة والبطاقات."))return;const keep={passwordHash:db.passwordHash,unlockedUntil:db.unlockedUntil,dark:db.dark};db=emptyDb();db.passwordHash=keep.passwordHash;db.unlockedUntil=keep.unlockedUntil;db.dark=keep.dark;save();renderAll()}
+
+load();
+if(isLocked()){showLock()}else{hideLock();renderAll()}
+</script>
+</body>
+</html>
